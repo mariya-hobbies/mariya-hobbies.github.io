@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Зворотний зв'язок</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3effa;
+            margin: 0;
+            padding: 25px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 30px auto;
+            padding: 25px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 3px 12px #ccc;
+        }
+
+        h1, h2 {
+            text-align: center;
+            color: #60458c;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 6px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 11px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 12px;
+            background: #7556a8;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #60428f;
+        }
+
+        #status {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .feedback-item {
+            background: #f3effa;
+            border-left: 4px solid #7556a8;
+            padding: 12px;
+            margin-top: 12px;
+            border-radius: 7px;
+            overflow-wrap: anywhere;
+        }
+
+        .feedback-item p {
+            margin-bottom: 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Зворотний зв'язок</h1>
+    <p>Буду рада вашим відгукам, коментарям та пропозиціям!</p>
+
+    <form id="feedbackForm">
+
+        <label for="name">Ваше ім'я:</label>
+        <input type="text" id="name" name="name"
+               placeholder="Введіть ім'я" required>
+
+        <label for="email">Електронна пошта:</label>
+        <input type="email" id="email" name="email"
+               placeholder="example@gmail.com" required>
+
+        <label for="type">Тип повідомлення:</label>
+        <select id="type" name="type" required>
+            <option value="Коментар">Коментар</option>
+            <option value="Відгук">Відгук</option>
+            <option value="Пропозиція">Пропозиція</option>
+            <option value="Скарга">Скарга</option>
+        </select>
+
+        <label for="message">Ваше повідомлення:</label>
+        <textarea id="message" name="message"
+                  placeholder="Напишіть повідомлення..."
+                  required></textarea>
+
+        <button type="submit">Надіслати</button>
+
+    </form>
+
+    <p id="status"></p>
+
+    <h2>Надіслані повідомлення</h2>
+    <div id="feedbackList"></div>
+
+</div>
+
+<script>
+    const form = document.getElementById("feedbackForm");
+    const status = document.getElementById("status");
+    const feedbackList = document.getElementById("feedbackList");
+
+    form.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const name = document.getElementById("name").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const type = document.getElementById("type").value;
+        const message = document.getElementById("message").value.trim();
+
+        if (!name || !email || !message) {
+            status.textContent = "Заповніть усі поля!";
+            return;
+        }
+
+        const formData = new FormData(form);
+
+        status.textContent = "Надсилання...";
+
+        try {
+            const response = await fetch("https://formspree.io/f/meakkgly", {
+                method: "POST",
+                body: formData,
+                headers: {
+                    "Accept": "application/json"
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error("Помилка надсилання");
+            }
+
+            const item = document.createElement("div");
+            item.className = "feedback-item";
+
+            const author = document.createElement("strong");
+            author.textContent = name + " — " + type;
+
+            const text = document.createElement("p");
+            text.textContent = message;
+
+            item.appendChild(author);
+            item.appendChild(text);
+
+            feedbackList.prepend(item);
+
+            status.textContent = "Повідомлення успішно надіслано!";
+            form.reset();
+
+        } catch (error) {
+            status.textContent =
+                "Не вдалося надіслати повідомлення. Спробуйте пізніше.";
+        }
+    });
+</script>
+
+</body>
+</html>
