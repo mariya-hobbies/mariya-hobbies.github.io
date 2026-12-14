@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Реєстрація учасника заходу</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f0ff;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 450px;
+            margin: auto;
+            padding: 25px;
+            background-color: white;
+            border-radius: 12px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #5945a8;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 7px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            background-color: #7056c9;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        #status {
+            margin-top: 15px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Реєстрація учасника заходу</h1>
+
+    <form id="registrationForm"
+          action="https://formspree.io/f/xgaykrpb"
+          method="POST">
+
+        <label for="name">Ім'я:</label>
+        <input type="text" id="name" name="Ім'я"
+               placeholder="Введіть ім'я" required>
+
+        <label for="email">Електронна пошта:</label>
+        <input type="email" id="email" name="Email"
+               placeholder="example@gmail.com" required>
+
+        <label for="message">Повідомлення:</label>
+        <textarea id="message" name="Повідомлення"
+                  rows="5" placeholder="Ваше повідомлення"
+                  required></textarea>
+
+        <button type="submit">Надіслати</button>
+    </form>
+
+    <p id="status" aria-live="polite"></p>
+</div>
+
+<script>
+    const form = document.getElementById("registrationForm");
+    const status = document.getElementById("status");
+
+    form.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        status.textContent = "Надсилання...";
+
+        try {
+            const response = await fetch(form.action, {
+                method: "POST",
+                body: new FormData(form),
+                headers: {
+                    "Accept": "application/json"
+                }
+            });
+
+            if (response.ok) {
+                status.textContent =
+                    "Дякуємо! Вашу реєстрацію успішно надіслано.";
+                form.reset();
+            } else {
+                status.textContent =
+                    "Не вдалося надіслати форму. Перевірте дані.";
+            }
+        } catch (error) {
+            status.textContent =
+                "Помилка з'єднання. Спробуйте ще раз.";
+        }
+    });
+</script>
+
+</body>
+</html>
